@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080b0e">
+<title>环境声音</title>
+<style>
+  :root{
+    --c1:#12b981;--c2:#3ec66b;--c3:#a8c93a;--c4:#e2c33c;
+    --c5:#f79a3e;--c6:#f07440;--c7:#e8524f;
+    --pad:clamp(18px, 5vw, 46px);
+  }
+  body[data-theme="dark"]{
+    --bg:#080b0e;--card:rgba(255,255,255,.038);--card-line:rgba(255,255,255,.09);
+    --txt:#eaf1f6;--txt2:#8b9aa7;--txt3:#55636f;
+    --cursor:#ffffff;--cursor-glow:rgba(255,255,255,.55);--track-dim:rgba(255,255,255,.05);
+  }
+  body[data-theme="light"]{
+    --bg:#f2f4f6;--card:#ffffff;--card-line:rgba(15,23,32,.09);
+    --txt:#131a21;--txt2:#5d6c79;--txt3:#98a4b0;
+    --cursor:#101820;--cursor-glow:rgba(16,24,32,.22);--track-dim:rgba(255,255,255,.92);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    background:var(--bg);color:var(--txt);
+    min-height:100vh;min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    padding:calc(var(--pad) + env(safe-area-inset-top)) var(--pad) calc(var(--pad) + env(safe-area-inset-bottom));
+    transition:background .35s,color .35s;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  .app{width:100%;max-width:680px}
+  .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:clamp(28px,7vw,52px);gap:12px}
+  .brand{display:flex;align-items:center;gap:9px}
+  .led{width:7px;height:7px;border-radius:50%;background:var(--txt3);transition:.4s;flex:0 0 auto}
+  .brand.on .led{background:var(--c1);box-shadow:0 0 10px rgba(18,185,129,.85);animation:breathe 2.6s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+  .brand span.t{font-size:13px;font-weight:500;color:var(--txt2);letter-spacing:.6px}
+  .theme-btn{
+    font-family:inherit;font-size:11.5px;color:var(--txt2);background:transparent;
+    border:1px solid var(--card-line);padding:6px 12px;border-radius:99px;cursor:pointer;
+    transition:.2s;letter-spacing:.5px;white-space:nowrap;min-height:32px;
+  }
+  .theme-btn:hover{color:var(--txt);border-color:var(--txt3)}
+  .hero{margin-bottom:clamp(28px,7vw,42px)}
+  .value{display:flex;align-items:baseline;gap:.14em}
+  .value .n{
+    font-size:clamp(46px, 13.5vw, 84px);font-weight:300;line-height:1;
+    letter-spacing:-.035em;font-variant-numeric:tabular-nums;transition:color .5s;
+  }
+  .value .u{font-size:clamp(12px,2.4vw,14px);color:var(--txt3);letter-spacing:.1em;font-weight:400}
+  .mood{
+    margin-top:clamp(10px,3vw,15px);font-size:clamp(12.5px,2.9vw,13.5px);
+    color:var(--txt2);letter-spacing:.03em;line-height:1.6;
+  }
+  .mood b{font-weight:600;transition:color .4s}
+  .tap-hint{animation:fade 2.8s ease-in-out infinite}
+  @keyframes fade{0%,100%{opacity:.55}50%{opacity:1}}
+  .bar-wrap{margin-bottom:clamp(30px,8vw,44px)}
+  .bar{
+    position:relative;height:15px;border-radius:8px;
+    background:linear-gradient(90deg,var(--c1) 0%,var(--c2) 20%,var(--c3) 38%,var(--c4) 52%,var(--c5) 70%,var(--c6) 84%,var(--c7) 100%);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
+  }
+  .bar .dim{
+    position:absolute;top:0;bottom:0;right:0;left:0;border-radius:0 8px 8px 0;
+    background:var(--track-dim);transition:background .35s;pointer-events:none;
+  }
+  .needle{
+    position:absolute;top:-12px;bottom:-12px;width:1.5px;left:0;margin-left:-.75px;
+    background:var(--cursor);border-radius:2px;box-shadow:0 0 10px var(--cursor-glow);
+    transition:background .35s,box-shadow .35s;will-change:left;
+  }
+  .needle::before,.needle::after{
+    content:"";position:absolute;left:50%;transform:translateX(-50%);
+    width:9px;height:1.5px;background:var(--cursor);border-radius:1px;box-shadow:0 0 8px var(--cursor-glow);
+  }
+  .needle::before{top:0}
+  .needle::after{bottom:0}
+  .segs{position:relative;height:clamp(30px,7vw,36px);margin-top:11px}
+  .seg{
+    position:absolute;top:0;font-size:clamp(8.5px,2.2vw,10.5px);color:var(--txt3);
+    letter-spacing:.03em;white-space:nowrap;transition:color .3s;
+  }
+  .seg .lbl{display:block}
+  .seg.on{color:var(--txt);font-weight:600}
+  .seg .bar-dot{display:block;width:100%;height:2px;margin-bottom:7px;background:var(--txt3);opacity:.18;border-radius:1px;transition:.3s}
+  .seg.on .bar-dot{opacity:1}
+  .wave-card{
+    border:1px solid var(--card-line);background:var(--card);border-radius:14px;
+    padding:clamp(11px,3vw,15px) clamp(13px,3.6vw,17px) 9px;
+    transition:background .35s,border-color .35s;
+  }
+  .wave-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+  .wave-head .a,.wave-head .b{font-size:11px;color:var(--txt3);letter-spacing:.06em}
+  .wave-head .b{font-variant-numeric:tabular-nums}
+  #wave{display:block;width:100%;height:clamp(72px,13vh,92px)}
+  .foot{margin-top:clamp(24px,6vw,40px);font-size:11px;color:var(--txt3);line-height:1.8}
+  .foot strong{color:var(--txt2);font-weight:500}
+  @media (max-height:560px){
+    body{align-items:flex-start}
+    .head{margin-bottom:20px}.hero{margin-bottom:20px}.bar-wrap{margin-bottom:22px}
+  }
+  @media (min-width:900px){.app{max-width:720px}.bar{height:16px}}
+</style>
+</head>
+<body data-theme="dark">
+<div class="app" id="app">
+  <div class="head">
+    <div class="brand" id="brand"><span class="led"></span><span class="t">环境声音</span></div>
+    <button class="theme-btn" id="themeBtn"><span id="themeTxt">自动</span></button>
+  </div>
+  <div class="hero">
+    <div class="value"><span class="n" id="num">--</span><span class="u">dB</span></div>
+    <div class="mood" id="mood"><span class="tap-hint">轻触屏幕，开始聆听</span></div>
+  </div>
+  <div class="bar-wrap">
+    <div class="bar" id="bar">
+      <div class="dim" id="dim"></div>
+      <div class="needle" id="needle"></div>
+    </div>
+    <div class="segs" id="segs"></div>
+  </div>
+  <div class="wave-card">
+    <div class="wave-head"><span class="a">最近 40 秒</span><span class="b" id="waveTip">0 — 100 dB</span></div>
+    <canvas id="wave"></canvas>
+  </div>
+  <p class="foot" id="foot"><strong>声音只在本机实时计算</strong>，不录制、不上传。进入后轻触任意位置即可开始，浏览器会请求麦克风权限。</p>
+</div>
+<script>
+const MAX = 100;
+const SEGS = [
+  {lo:0,hi:30,name:'极静',color:'#12b981',mood:'极静 · 录音棚、深夜'},
+  {lo:30,hi:40,name:'睡眠',color:'#3ec66b',mood:'睡眠区 · 安静卧室，适合入睡'},
+  {lo:40,hi:50,name:'安静',color:'#a8c93a',mood:'安静 · 图书馆、安静办公'},
+  {lo:50,hi:60,name:'交谈',color:'#e2c33c',mood:'交谈区 · 正常对话、居家'},
+  {lo:60,hi:70,name:'偏高',color:'#f79a3e',mood:'偏高 · 办公室、街道'},
+  {lo:70,hi:85,name:'嘈杂',color:'#f07440',mood:'嘈杂 · 闹市，开始影响专注'},
+  {lo:85,hi:100,name:'危险',color:'#e8524f',mood:'危险 · 施工级噪音，久处伤听力'},
+];
+function segOf(v){
+  for(const s of SEGS){ if(v>=s.lo && v<s.hi) return s; }
+  return SEGS[SEGS.length-1];
+}
+const el = {
+  num:document.getElementById('num'), mood:document.getElementById('mood'),
+  dim:document.getElementById('dim'), needle:document.getElementById('needle'),
+  segs:document.getElementById('segs'), wave:document.getElementById('wave'),
+  brand:document.getElementById('brand'), themeBtn:document.getElementById('themeBtn'),
+  themeTxt:document.getElementById('themeTxt'), foot:document.getElementById('foot')
+};
+SEGS.forEach((s,i)=>{
+  const d = document.createElement('div');
+  d.className = 'seg'; d.dataset.i = i;
+  d.style.left = (s.lo/MAX*100)+'%';
+  d.style.width = ((s.hi-s.lo)/MAX*100)+'%';
+  d.innerHTML = '<span class="bar-dot" style="background:'+s.color+'"></span><span class="lbl">'+s.name+'</span>';
+  el.segs.appendChild(d);
+});
+const THEMES = ['auto','light','dark'];
+const TNAME = {auto:'自动',light:'☀ 白天',dark:'☾ 夜间'};
+let themeMode = 'auto';
+function applyTheme(){
+  let t;
+  if(themeMode==='auto'){
+    const h = new Date().getHours();
+    const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const dayTime = h>=6 && h<18;
+    t = sysDark || !dayTime ? 'dark' : 'light';
+  }else{ t = themeMode; }
+  document.body.setAttribute('data-theme', t);
+  el.themeTxt.textContent = TNAME[themeMode];
+  const meta = document.querySelector('meta[name=theme-color]');
+  if(meta) meta.setAttribute('content', t==='dark'?'#080b0e':'#f2f4f6');
+  setTimeout(()=>{ fitCanvas(); drawWave(); }, 420);
+}
+el.themeBtn.addEventListener('click', e=>{
+  e.stopPropagation();
+  themeMode = THEMES[(THEMES.indexOf(themeMode)+1)%THEMES.length];
+  applyTheme();
+});
+applyTheme();
+const st = {
+  running:false, started:false, offset:90,
+  level:0, target:0, shown:0, lastT:0, hist:[], lastHist:0
+};
+let audioCtx=null, analyser=null, stream=null, buf=null, raf=null;
+async function start(){
+  if(st.started) return;
+  st.started = true;
+  try{
+    el.mood.innerHTML = '<span class="tap-hint">正在请求麦克风权限…</span>';
+    const constraints = {audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1}};
+    stream = await navigator.mediaDevices.getUserMedia(constraints);
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') await audioCtx.resume();
+    const src = audioCtx.createMediaStreamSource(stream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.5;
+    src.connect(analyser);
+    buf = new Float32Array(analyser.fftSize);
+    st.running = true; st.hist = [];
+    st.level = st.target = st.shown = 0;
+    st.lastT = performance.now(); st.lastHist = 0;
+    el.brand.classList.add('on');
+    el.mood.innerHTML = '<span class="tap-hint">正在聆听 · 游标缓慢跟随</span>';
+    el.foot.innerHTML = '<strong>正在聆听</strong> · 数值为麦克风估算声级，仅供氛围参考；如需精确读数请用专业声级计。';
+    raf = requestAnimationFrame(tick);
+  }catch(err){
+    console.error(err); st.started = false;
+    el.mood.innerHTML = '<span class="tap-hint">未能打开麦克风，轻触重试</span>';
+    el.foot.innerHTML = '<strong>打不开麦克风</strong>：请确认页面为 https、允许了麦克风权限，且系统未占用输入设备。';
+  }
+}
+function tick(now){
+  if(!st.running) return;
+  raf = requestAnimationFrame(tick);
+  const dt = Math.min(0.1, Math.max(0.001,(now-st.lastT)/1000));
+  st.lastT = now;
+  analyser.getFloatTimeDomainData(buf);
+  let sum = 0;
+  for(let i=0;i<buf.length;i++){ sum += buf[i]*buf[i]; }
+  const rms = Math.sqrt(sum/buf.length);
+  const db = Math.min(MAX, Math.max(0, 20*Math.log10(Math.max(rms,1e-8)) + st.offset));
+  const a1 = 1 - Math.exp(-dt/0.25);
+  st.level += (db - st.level)*a1;
+  const a2 = 1 - Math.exp(-dt/3.2);
+  st.target += (st.level - st.target)*a2;
+  const diff = st.target - st.shown;
+  const dead = 0.55;
+  if(Math.abs(diff) > dead){
+    const want = diff - Math.sign(diff)*dead;
+    const maxStep = 3.2*dt;
+    st.shown += Math.min(Math.abs(want), maxStep)*Math.sign(want);
+  }
+  st.shown = Math.max(0, Math.min(MAX, st.shown));
+  render();
+  if(now - st.lastHist > 100){
+    st.lastHist = now;
+    st.hist.push(st.shown);
+    if(st.hist.length > 400) st.hist.shift();
+    drawWave();
+  }
+}
+let lastSeg = null;
+function render(){
+  const pct = (st.shown/MAX)*100;
+  el.needle.style.left = pct+'%';
+  el.dim.style.left = pct+'%';
+  el.num.textContent = Math.round(st.shown);
+  const s = segOf(st.shown);
+  if(s !== lastSeg){
+    lastSeg = s;
+    el.mood.innerHTML = '<b style="color:'+s.color+'">'+s.mood+'</b>';
+    [...el.segs.children].forEach(x=>x.classList.toggle('on', SEGS[+x.dataset.i] === s));
+    el.num.style.color = s.color;
+  }
+}
+const cv = el.wave, c2d = cv.getContext('2d');
+function fitCanvas(){
+  const dpr = Math.min(3, window.devicePixelRatio||1);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if(!w || !h) return;
+  if(cv.width===Math.round(w*dpr) && cv.height===Math.round(h*dpr)) return;
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  c2d.setTransform(dpr,0,0,dpr,0,0);
+}
+function drawWave(){
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if(!w || !h) return;
+  const dark = document.body.getAttribute('data-theme')==='dark';
+  c2d.clearRect(0,0,w,h);
+  c2d.strokeStyle = dark ? 'rgba(255,255,255,.055)' : 'rgba(15,23,32,.07)';
+  c2d.lineWidth = 1;
+  [0.33,0.66].forEach(r=>{
+    c2d.beginPath(); c2d.moveTo(0,h*r); c2d.lineTo(w,h*r); c2d.stroke();
+  });
+  const N = 400, bw = w/N;
+  const grad = c2d.createLinearGradient(0,0,w,0);
+  grad.addColorStop(0,'#12b981'); grad.addColorStop(.20,'#3ec66b');
+  grad.addColorStop(.38,'#a8c93a'); grad.addColorStop(.52,'#e2c33c');
+  grad.addColorStop(.70,'#f79a3e'); grad.addColorStop(.84,'#f07440');
+  grad.addColorStop(1,'#e8524f');
+  const start = N - st.hist.length;
+  for(let i=0;i<st.hist.length;i++){
+    const v = st.hist[i];
+    const bh = Math.max(1.5, v/MAX*h);
+    c2d.fillStyle = grad;
+    c2d.globalAlpha = 0.30 + 0.55*(v/MAX);
+    c2d.fillRect((start+i)*bw, h-bh, Math.max(1, bw-1.4), bh);
+  }
+  c2d.globalAlpha = 1;
+}
+let resizeTimer = null;
+function onResize(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=>{ fitCanvas(); drawWave(); }, 120);
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', ()=> setTimeout(onResize, 260));
+if(window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener &&
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{
+  if(themeMode==='auto') applyTheme();
+});
+function autoStart(e){
+  if(st.running) return;
+  if(e && e.target && e.target.closest && e.target.closest('.theme-btn')) return;
+  start();
+}
+document.addEventListener('pointerdown', autoStart);
+document.addEventListener('touchstart', autoStart, {passive:true});
+document.addEventListener('click', autoStart);
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+});
+fitCanvas(); drawWave(); render();
+</script>
+</body>
+</html>
