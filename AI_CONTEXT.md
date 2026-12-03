@@ -27,11 +27,18 @@
 
 - 2026-12-03：创建 GitHub 仓库 `BianRuiJiang/environment-sound`。
 - 2026-12-03：补充静态网关、VPS 部署脚本和项目记忆。
-- 2026-12-03：待完成 GitHub Pages 启用、代码推送、VPS 上线和公网验证。
+- 2026-12-03：已推送 `main` 并启用 GitHub Pages，发布源为 `main` 根目录。
+- 2026-12-03：已部署 VPS 静态服务并创建 `sound-c7557d16.cormevuli.shop` 映射。
+
+## 验证
+
+- GitHub Pages 和 VPS 入口均返回 HTTP 200，三份 HTML 的 SHA-256 完全一致。
+- VPS 的 `environment-sound` 与 `cloudflared` 服务均为 `active`，健康检查返回 `ok`。
+- Chrome 设备模拟 `390×844`：页面宽度为 390px，无横向溢出，主题按钮完整可见。
+- Chrome 设备模拟 `1440×900`：页面居中，无横向溢出。
+- VPS HTTPS 页面的 `isSecureContext=true`，具备 `getUserMedia`；模拟点击后品牌进入监听状态，数值从 0 更新到 2 dB。
 
 ## 待办
 
-- 推送 `main` 分支并启用 GitHub Pages。
-- 部署 VPS 静态服务并创建 `sound-c7557d16.cormevuli.shop` DNS 记录。
-- 验证 GitHub Pages、国内入口、手机与桌面显示及麦克风 HTTPS 安全上下文。
+- 暂无。
 
